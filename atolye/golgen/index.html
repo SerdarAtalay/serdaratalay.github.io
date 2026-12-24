@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gölgen: seninki kim?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Işığın var. Gölgen kim?">
+<meta property="og:title" content="Gölgen: seninki kim?">
+<meta property="og:description" content="Işığın var. Gölgen kim?">
+<meta property="og:url" content="https://serdaratalay.github.io/atolye/golgen/">
+<meta property="og:image" content="https://serdaratalay.github.io/atolye/golgen/onizleme.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<meta name="theme-color" content="#12091a">
+<link rel="stylesheet" href="../yazi/baloo.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#12091a;color:#fff6e2;font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sahne{position:relative;height:100%;max-width:min(100vw,58dvh);margin:auto;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.kat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
+.kat[hidden]{display:none}
+#giris h1{margin:9dvh 0 0;font-size:clamp(56px,19vw,84px);line-height:1;font-weight:800;color:#4d1f3d}
+#giris p{margin:6px 0 0;font-size:19px;font-weight:600;color:#4d1f3d}
+#giris #basla{margin-top:auto}#giris #bastan{margin-top:10px;min-height:46px;background:#3a1c33b0}
+button{font:600 18px/1 "Baloo 2",system-ui,sans-serif;border:0;border-radius:999px;min-height:52px;padding:4px 28px 0;background:#ffedc2;color:#3a1c33;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.ikinci{background:#ffffff22;color:#fff6e2}
+#sonuc{background:#0c2028;overflow-y:auto;justify-content:flex-start;gap:14px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.kat>*{flex:none}
+#kart{display:block;aspect-ratio:1080/1530;height:auto;width:min(100%,46dvh);border-radius:22px;box-shadow:0 14px 40px #0009;animation:gel .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gel{from{transform:translateY(40px) rotate(-3deg) scale(.86);opacity:0}}
+.dugmeler{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#adimlar{margin:0;padding-left:22px;text-align:left;font-size:16px;line-height:1.45}
+#yazi{width:min(100%,46dvh);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;border:0;border-radius:14px;padding:12px;background:#ffffff1c;color:inherit;resize:none}
+#ipucu{margin:0;min-height:1.4em;font-size:15px;color:#cfe0da}
+details{width:min(100%,56dvh);text-align:left;font-size:15px;background:#ffffff12;border-radius:16px;padding:4px 16px}
+summary{min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer}
+details ul{list-style:none;margin:0 0 12px;padding:0}
+details li{padding:9px 0;border-top:1px solid #ffffff22}
+details b{display:block;font-weight:600;color:#ffd98a}
+@media(prefers-reduced-motion:reduce){#kart{animation:none}}
+</style>
+</head>
+<body>
+<main id="sahne">
+  <canvas id="tuval" aria-label="Gölgen oyunu: dokunarak ve basılı tutarak oynanır"></canvas>
+  <section class="kat" id="giris">
+    <h1>Gölgen</h1>
+    <p id="davet">Işığın var. Gölgen kim?</p>
+    <button id="basla">Başla</button>
+    <button id="bastan" class="ikinci" hidden>Baştan</button>
+  </section>
+  <section class="kat" id="sonuc" hidden aria-live="polite">
+    <img id="kart" alt="">
+    <ol id="adimlar">
+      <li>Resme basılı tut, arkadaşına yolla ya da kaydet.</li>
+      <li>Altına bu daveti yapıştır, linke basan oynar.</li>
+    </ol>
+    <div class="dugmeler">
+      <button id="paylas">Daveti kopyala</button>
+      <button id="yeniden" class="ikinci">Yeniden oyna</button>
+    </div>
+    <p id="ipucu" role="status"></p>
+    <details id="neden"><summary>Bunu nereden çıkardı?</summary><ul id="liste"></ul></details>
+  </section>
+</main>
+<script src="kurallar.js"></script>
+<script src="hayvanlar.js"></script>
+<script src="oyun.js"></script>
+<script src="paylas.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i), tuval = $('tuval'), ctx = tuval.getContext('2d');
+  const W = 390, azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let oyun, H, olcek, son = 0, blob = null, sonuc = null;
+
+  // Kaldığı yer yalnız bu telefonda durur, oyun bitince silinir.
+  const KAYIT = 'golgen-atolye-1', oku = () => { try { const d = JSON.parse(localStorage.getItem(KAYIT)); return d && d.no >= 0 && d.no <= 5 ? d : null; } catch { return null; } };
+  const yaz = (d) => { try { d ? localStorage.setItem(KAYIT, JSON.stringify(d)) : localStorage.removeItem(KAYIT); } catch {} };
+  let kalan = oku(), oynuyor = false;
+
+  function kur() {
+    const k = $('sahne').getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2.5);
+    H = Math.max(560, Math.round(W * k.height / k.width)); olcek = k.width * dpr / W;
+    tuval.width = Math.round(k.width * dpr); tuval.height = Math.round(k.height * dpr);
+    if (oyun) oyun.kes(); const eski = oyun && oyun.no >= 0 ? oyun.goruntu() : null;
+    oyun = oyunKur({
+      ctx, H, olcek, azHareket, bitti: goster, kaydet: (d) => { if (oynuyor) yaz(d); },
+      tuval: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }),
+      titret: (d) => { try { navigator.vibrate && navigator.vibrate(d); } catch {} },
+    });
+    if (eski && !sonuc) oyun.surdur(eski);
+  }
+  function dongu(t) {
+    const dt = Math.min(0.05, (t - son) / 1000 || 0); son = t;
+    if ($('sonuc').hidden) { ctx.setTransform(tuval.width / W, 0, 0, tuval.height / H, 0, 0); oyun.guncelle(dt); oyun.ciz(); }
+    requestAnimationFrame(dongu);
+  }
+  const yer = (e) => { const k = tuval.getBoundingClientRect(); return [(e.clientX - k.left) / k.width * W, (e.clientY - k.top) / k.height * H]; };
+  let parmak = null;
+  tuval.addEventListener('pointerdown', (e) => { e.preventDefault(); try { tuval.setPointerCapture(e.pointerId); } catch {} parmak = e.pointerId; oyun.bas(...yer(e)); });
+  tuval.addEventListener('pointerup', () => { parmak = null; oyun.birak(); });
+  // El isteyerek kalkmadıysa (bildirim, arama, başka uygulama) oyun bunu bir hamle saymaz.
+  const kes = () => { parmak = null; if (oyun) oyun.kes(); };
+  for (const a of ['pointercancel', 'lostpointercapture']) tuval.addEventListener(a, () => { if (parmak !== null) kes(); });
+  addEventListener('blur', kes); addEventListener('pagehide', kes);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) kes(); else son = performance.now(); });
+  addEventListener('contextmenu', (e) => { if (e.target === tuval) e.preventDefault(); });
+
+  async function goster(s) {
+    sonuc = s; oynuyor = false; kalan = null; yaz(null);
+    try { await Promise.all([document.fonts.load('800 128px "Baloo 2"'), document.fonts.load('600 40px "Baloo 2"'), document.fonts.load('500 44px "Baloo 2"', 'şğıİ')]); } catch {}
+    const k = Object.assign(document.createElement('canvas'), { width: PAYLAS_BOY[0], height: PAYLAS_BOY[1] });
+    paylasKarti(k.getContext('2d'), s, '"Baloo 2", system-ui, sans-serif');
+    const h = KURALLAR.hayvanlar[s.hayvan];
+    $('kart').src = k.toDataURL('image/png');
+    $('kart').alt = `Gölgen: ${h.ad}. ${h.soz}`;
+    k.toBlob((b) => { blob = b; }, 'image/png');
+    $('liste').replaceChildren(...KURALLAR.sahneler.map((q) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = q.ad; li.append(b, `${olguYaz(q.id, s.olculer[q.id])}. ${q.ne}`); return li;
+    }));
+    $('neden').open = false; $('sonuc').hidden = false; $('sonuc').scrollTop = 0;
+  }
+  if (kalan) { $('basla').textContent = 'Kaldığın yerden'; $('bastan').hidden = false; }
+  $('basla').onclick = () => { $('giris').hidden = true; oynuyor = true; if (kalan) oyun.surdur(kalan); else oyun.basla(); };
+  $('bastan').onclick = () => { $('giris').hidden = true; oynuyor = true; kalan = null; oyun.basla(); };
+  $('yeniden').onclick = () => { sonuc = null; $('sonuc').hidden = true; $('ipucu').textContent = ''; oynuyor = true; oyun.basla(); };
+
+  // Tarayıcı izin veriyorsa tek düğme kartı ve linki birlikte yollar, vermiyorsa davet kopyalanır.
+  const dosya = () => new File([blob], `golgen-${sonuc.hayvan}.png`, { type: 'image/png' });
+  let tekDugme = false;
+  try { tekDugme = !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch {}
+  if (tekDugme) { $('paylas').textContent = 'Arkadaşına yolla'; $('adimlar').hidden = true; }
+  $('paylas').onclick = async () => {
+    const yazi = davetYazisi(sonuc.hayvan);
+    if (tekDugme && blob) { try { await navigator.share({ files: [dosya()], text: yazi }); } catch {} return; }
+    try { await navigator.clipboard.writeText(yazi); $('ipucu').textContent = 'Kopyalandı. Sohbete yapıştırman yeter.'; }
+    catch {
+      let y = $('yazi'); if (!y) { y = document.createElement('textarea'); y.id = 'yazi'; y.readOnly = true; y.rows = 3; y.setAttribute('aria-label', 'Davet yazısı'); $('ipucu').after(y); }
+      y.value = yazi; y.select(); $('ipucu').textContent = 'Yazıyı buradan elle kopyala.';
+    }
+  };
+  // Arkadaşının linkiyle gelen, onun hayvanını görür.
+  const gelen = () => { const h = KURALLAR.hayvanlar[location.hash.slice(1)]; $('davet').textContent = h ? `Arkadaşının gölgesi ${h.ad.toLocaleLowerCase('tr')}. Seninki kim?` : 'Işığın var. Gölgen kim?'; };
+  addEventListener('hashchange', gelen); gelen();
+
+  let bekle; addEventListener('resize', () => { clearTimeout(bekle); bekle = setTimeout(kur, 150); });
+  const ac = (d) => { kur(); if (d && d.s) { $('giris').hidden = true; goster(d.s); } else if (d && d.no >= 0) { $('giris').hidden = true; oyun.git(d.no, d.m); } requestAnimationFrame(dongu); };
+  ac();
+}
+</script>
+</body>
+</html>

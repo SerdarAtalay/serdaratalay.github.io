@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Son Çağrı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hava kararmadan bir maç daha.">
+<meta property="og:title" content="Son Çağrı">
+<meta property="og:description" content="Hava kararmadan bir maç daha.">
+<meta property="og:url" content="https://serdaratalay.github.io/atolye/son-cagri/">
+<meta property="og:image" content="https://serdaratalay.github.io/atolye/son-cagri/onizleme.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a1029">
+<link rel="stylesheet" href="../yazi/baloo.css">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:#2a1029;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="tuval" role="img" aria-label="Son Çağrı oyunu: kartlara dokunup pas zinciri kurulur, parmak kaydırılarak şut çekilir"></canvas>
+<script src="kurallar.js"></script>
+<script src="cizim.js"></script>
+<script src="kirpi.js"></script>
+<script src="oyun.js"></script>
+<script>
+{
+  const el = document.getElementById('tuval'), ctx = el.getContext('2d'), ses = sesKur();
+  const oku = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, koy = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  if (oku('son-cagri-ses') === '0') ses.degis(false);
+  let w = 390, son = 0, sonKayit = null; try { sonKayit = JSON.parse(oku('son-cagri-2')); } catch {}
+  const kayit = { oku: () => sonKayit, yaz: (d) => { sonKayit = d; koy('son-cagri-2', JSON.stringify(d)); } }; // telefon kapansa da kaldığın yer durur
+  const oyun = oyunKur({
+    ctx, ses, kayit, sesAcik: ses.acik, sesDegis: () => koy('son-cagri-ses', ses.degis() ? '1' : '0'),
+    azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    tuval: (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }),
+    titret: (d) => { try { navigator.vibrate && navigator.vibrate(d); } catch {} },
+  });
+  // En az 390 x 700 birim görünür; geniş ekranda manzara yanlara açılır.
+  function kur() {
+    const k = el.getBoundingClientRect(); if (!k.width || !k.height) return;
+    const s = Math.min(k.width / 390, k.height / 700), dpr = Math.min(devicePixelRatio || 1, 2.5, 2600 / Math.max(k.width, k.height));
+    w = k.width / s; el.width = Math.round(k.width * dpr); el.height = Math.round(k.height * dpr); oyun.boyutla(w, k.height / s, s * dpr);
+  }
+  function dongu(t) {
+    const dt = Math.min(0.05, (t - son) / 1000 || 0), o = el.width / w; son = t;
+    ctx.setTransform(o, 0, 0, o, 0, 0); requestAnimationFrame(dongu); oyun.guncelle(dt); oyun.ciz(); /* önce sıraya gir: tek bir çizim hatası oyunu dondurmasın */
+  }
+  const yer = (e) => { const k = el.getBoundingClientRect(), o = w / k.width; return [(e.clientX - k.left) * o, (e.clientY - k.top) * o]; };
+  let parmak = null;
+  el.addEventListener('pointerdown', (e) => { if (parmak !== null) return; e.preventDefault(); parmak = e.pointerId; ses.uyandir(); try { el.setPointerCapture(parmak); } catch {} oyun.bas(...yer(e)); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId === parmak) oyun.kaydir(...yer(e)); });
+  el.addEventListener('pointerup', (e) => { if (e.pointerId !== parmak) return; parmak = null; ses.uyandir(); oyun.kaydir(...yer(e)); oyun.birak(...yer(e)); });
+  el.addEventListener('pointercancel', (e) => { if (e.pointerId !== parmak) return; parmak = null; oyun.birak(0, 0, true); });
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  for (const k of [500, 600, 700, 800]) document.fonts?.load?.(`${k} 20px "Baloo 2"`, 'Sonçğışöü0×').catch(() => {});
+  let bekle; new ResizeObserver(() => { clearTimeout(bekle); bekle = setTimeout(kur, 120); }).observe(el);
+  document.addEventListener('visibilitychange', () => (document.hidden ? ses.uyu() : ses.uyandir()));
+  const ac = (d) => { kur(); oyun.geriKoy(d); if (location.hash === '#tunel' && !d?.S && !(sonKayit?.S?.mac > 5)) oyun.tunelden(); /* adresin sonundaki #tunel üçüncü bölümden başlatır */ requestAnimationFrame(dongu); };
+  ac();
+}
+</script>
+</body>
+</html>

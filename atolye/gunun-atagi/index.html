@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Günün atağı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Her gün yeni saha, üç şut hakkı.">
+<meta property="og:title" content="Günün atağı">
+<meta property="og:description" content="Her gün yeni saha, üç şut hakkı.">
+<meta property="og:url" content="https://serdaratalay.github.io/atolye/gunun-atagi/">
+<meta property="og:image" content="https://serdaratalay.github.io/atolye/gunun-atagi/onizleme.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a1029">
+<link rel="stylesheet" href="../yazi/baloo.css">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:#2a1029;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;touch-action:manipulation}
+.oyuncu[data-k],.dugme,.kale[data-b]{cursor:pointer}
+[tabindex]{outline:none}
+.oyuncu:focus-visible path:nth-of-type(2){stroke:#fff;stroke-width:3.5}.dugme:focus-visible rect{stroke:#fff;stroke-width:3}
+.dugme:active{opacity:.8}
+</style>
+</head>
+<body>
+<svg id="oyun" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-label="Günün atağı oyunu"><g id="alan"></g><g id="top" pointer-events="none"></g></svg>
+<div id="haber" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script src="kurallar.js"></script>
+<script src="sahne.js"></script>
+<script>
+{
+  const alan = document.getElementById('alan'), top_ = document.getElementById('top'), haber = document.getElementById('haber');
+  const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const oku = (n) => { try { return JSON.parse(localStorage.getItem('gunun-atagi-' + n)); } catch { return null; } }, koy = (n, v) => { try { localStorage.setItem('gunun-atagi-' + n, JSON.stringify(v)); } catch {} };
+  const titret = (d) => { try { navigator.vibrate?.(d); } catch {} };
+  const ay = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  let s;
+  function ac(n, eski) {
+    const t = gunTarih(n), k = eski || oku(n) || { sonuc: [], dizi: [] };
+    s = { gun: gunuKur(n), bugun: gunNo(), tarih: `${t.getUTCDate()} ${ay[t.getUTCMonth()]}`, sonuc: k.sonuc || [], dizi: k.dizi || [], an: 'kur' };
+    if (s.sonuc.length >= KURAL.hak || s.sonuc.includes(100)) s.an = 'bitti';
+    ciz();
+  }
+  function ciz() {
+    const o = document.activeElement, b = o?.dataset?.k != null ? `[data-k="${o.dataset.k}"]` : null;
+    alan.innerHTML = sahne(s); if (b) alan.querySelector(b)?.focus();
+  }
+  const sakla = () => koy(s.gun.n, { sonuc: s.sonuc, dizi: s.dizi });
+  const topCiz = (x, y, r = 6) => { top_.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 2).toFixed(1)}" fill="#fff3b0" opacity=".25"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fffbe6" stroke="#2a1029"/>`; };
+
+  function sut() {
+    if (s.an !== 'kur' || !s.dizi.length) return;
+    const z = s.dizi.map((n) => s.gun.el[n]), p = yuzde(say(z).puan, s.gun.en.puan), yon = z[z.length - 1].serit === 0 ? 1 : -1, hx = 195 - yon * 48, hy = 146, l = z.slice(1).map((k, i) => pas(z[i], k)), a = yer(z[z.length - 1]);
+    s.an = 'atis'; ciz();
+    const bitir = () => {
+      s.sonuc = [...s.sonuc, p]; s.kaleci = 0; s.an = p === 100 || s.sonuc.length >= KURAL.hak ? 'bitti' : 'sonuc'; sakla();
+      ciz(); haber.textContent = `Yüzde ${p}`; titret(p === 100 ? [40, 60, 40, 60, 90] : 25); top_.innerHTML = ''; if (p === 100) konfeti();
+    };
+    if (az) return bitir();
+    const bas = performance.now(), adim = 260; let once = -1;
+    const kare = (t) => {
+      const q = Math.max(0, t - bas) / adim, i = Math.floor(q);
+      if (i < l.length) { if (i !== once) { once = i; titret(8); } topCiz(...l[i].nokta(q - i)); return requestAnimationFrame(kare); }
+      const u = Math.max(0, Math.min(1, (t - bas - l.length * adim) / 420)), e = 1 - (1 - u) ** 2;
+      if (u > 0.35 && !s.kaleci) { s.kaleci = yon * 0.9; ciz(); }
+      topCiz(a.x + (hx - a.x) * e, a.y + 6 + (hy - a.y - 6) * e - Math.sin(u * Math.PI) * 26, 6 - u * 1.6);
+      u < 1 ? requestAnimationFrame(kare) : setTimeout(bitir, 260);
+    };
+    requestAnimationFrame(kare);
+  }
+  function konfeti() {
+    if (az) return;
+    const r = Math.random, c = Array.from({ length: 60 }, () => ({ x: 195, y: 150, vx: (r() - 0.5) * 9, vy: -r() * 8 - 2, d: r() * 360, w: r() * 5 + 4, f: ['#ff9a72', '#ffd98a', '#86d6c4', '#fffbe6'][r() * 4 | 0] })), bas = performance.now();
+    const kare = (t) => { if (t - bas > 2400 || s.an !== 'bitti') return void (top_.innerHTML = ''); top_.innerHTML = c.map((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.vx *= 0.985; p.d += 7; return `<rect x="${-p.w / 2}" y="-2" width="${p.w}" height="4" fill="${p.f}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.d | 0})"/>`; }).join(''); requestAnimationFrame(kare); };
+    requestAnimationFrame(kare);
+  }
+  const paylasim = () => [`Günün atağı, ${s.tarih}`, ...s.sonuc.map((p) => '🟨'.repeat(Math.round(p / 20)) + '⬛'.repeat(5 - Math.round(p / 20)) + ` %${p}`), document.querySelector('meta[property="og:url"]').content].join('\n'); // adres sayfanın başındaki etiketten gelir, araclar/adres.js onu da taşır
+  const is = {
+    sut, geri() { s.dizi = s.dizi.slice(0, -1); ciz(); },
+    tekrar() { s.an = 'kur'; s.dizi = []; sakla(); ciz(); },
+    paylas() { const bu = s, son = (t) => { if (s === bu) { bu.kopya = t; ciz(); haber.textContent = t; } }; try { navigator.clipboard.writeText(paylasim()).then(() => son('Kopyalandı'), () => son('Olmadı')); } catch { son('Olmadı'); } },
+    dun() { ac(s.gun.n > 0 && s.gun.n > s.bugun - 9 ? s.gun.n - 1 : s.bugun); },
+  };
+  function bas(e) {
+    const k = e.target.closest?.('[data-k],[data-b]'); if (!k) return;
+    if (k.dataset.b) return is[k.dataset.b]();
+    if (s.an !== 'kur') return;
+    const n = +k.dataset.k, i = s.dizi.indexOf(n);
+    if (i === s.dizi.length - 1 && i >= 0) s.dizi = s.dizi.slice(0, -1); // son oyuncuya yine dokun: geri al
+    else if (i >= 0) s.dizi = s.dizi.slice(0, i + 1); // ortadakine dokun: oraya kadar geri al
+    else if (s.dizi.length < KURAL.enUzun) { s.dizi = [...s.dizi, n]; titret(6); } else return;
+    ciz();
+  }
+  document.getElementById('oyun').addEventListener('click', bas);
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-k],[data-b]')) { e.preventDefault(); bas(e); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && gunNo() !== s.bugun) ac(gunNo()); }); // gece yarısından sonra yeni gün
+  ac(gunNo());
+}
+</script>
+</body>
+</html>
