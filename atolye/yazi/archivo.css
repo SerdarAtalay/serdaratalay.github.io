@@ -1,0 +1,4 @@
+@font-face{font-family:"Archivo Genis";src:url(archivo-genis-latin-ext.woff2) format("woff2");font-display:block;unicode-range:U+11E,U+11F,U+130,U+15E,U+15F}
+@font-face{font-family:"Archivo Genis";src:url(archivo-genis-latin.woff2) format("woff2");font-display:block;unicode-range:U+20-FC,U+131,U+2019-2026}
+@font-face{font-family:"Archivo";font-weight:400 700;src:url(archivo-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+11E,U+11F,U+130,U+15E,U+15F}
+@font-face{font-family:"Archivo";font-weight:400 700;src:url(archivo-latin.woff2) format("woff2");font-display:swap;unicode-range:U+20-FC,U+131,U+2019-2026}

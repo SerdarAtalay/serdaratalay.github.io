@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Gölgen, kendi kendine oynuyor</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#2a1029}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas id="t"></canvas>
+<script src="../golgen/kurallar.js"></script><script src="../golgen/hayvanlar.js"></script><script src="../golgen/oyun.js"></script>
+<script>
+// Üst sayfa yalnız görünen sahneyi oynatır. Az hareket isteyen için sahne bir kere kurulur ve durur.
+{ const az = matchMedia("(prefers-reduced-motion: reduce)").matches; if (az) setTimeout(() => { window.dur = true; }, 1500); else addEventListener("message", (e) => { if (e.source === parent) window.dur = e.data === "dur"; }); }
+{ // İlk sahne: ışık ateşböceklerini toplar, kapıdan çıkar, baştan başlar.
+  const el = document.getElementById('t'), ctx = el.getContext('2d'); let g, W, H, son = 0, bekle = 1.6, i = 0;
+  function kur() { const y = innerWidth > innerHeight, d = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(innerWidth, innerHeight)); H = y ? 620 : 390 * innerHeight / innerWidth; W = y ? H * innerWidth / innerHeight : 390; el.width = innerWidth * d; el.height = innerHeight * d;
+    g = oyunKur({ ctx, W, H, olcek: el.width / W, azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches, tuval: (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }) }); g.basla(); i = 0; bekle = 1.6; }
+  function oyna(dt) { if ((bekle -= dt) > 0) return; if (g.no !== 0) { g.basla(); i = 0; bekle = 1.6; return; } const b = g.sahne.al().b, k = b.findIndex((q) => !q[2]); bekle = 0.55; if (k < 0 || i++ > 60) { g.bas(W - 48, H * 0.8 - 40); g.birak(); bekle = 1.2; return; } const [x, y] = b[k]; g.bas(x + Math.sin(i * 2.1) * 15, y + Math.cos(i * 1.7) * 13); g.birak(); if (b[k][2] === 0 && i % 4) bekle = 0.12; }
+  function dongu(t) { const dt = Math.min(0.05, (t - son) / 1000 || 0); son = t; requestAnimationFrame(dongu); if (window.dur) return; oyna(dt); ctx.setTransform(el.width / W, 0, 0, el.height / H, 0, 0); g.guncelle(dt); g.ciz(); }
+  kur(); addEventListener('resize', kur); requestAnimationFrame(dongu);
+}
+</script></body></html>

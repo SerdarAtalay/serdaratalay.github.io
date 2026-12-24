@@ -2,145 +2,145 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Serdar'ın atölyesi</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Işığı yanan pencereden gir. İki dakikada oynanan küçük oyunlar ve bir nefes.">
-<meta name="theme-color" content="#0d2c37">
+<title>Atölye, Serdar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Üzerinde uğraştığım oyunlar ve bir uygulama.">
+<meta name="theme-color" content="#0a1114">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Serdar'ın atölyesi">
-<meta property="og:description" content="Işığı yanan pencereden gir.">
+<meta property="og:title" content="Atölye">
+<meta property="og:description" content="Üzerinde uğraştığım oyunlar ve bir uygulama.">
 <meta property="og:url" content="https://serdaratalay.github.io/atolye/">
 <meta property="og:image" content="https://serdaratalay.github.io/atolye/onizleme.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="simge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="yazi/baloo.css">
+<link rel="preload" href="yazi/archivo-genis-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yazi/archivo.css">
 <style>
-:root{color-scheme:dark;--gece:#0d2c37;--ev:#2a1029;--ev2:#3a1733;--krem:#fff6e2;--soluk:#dcb9b0;--isik:#ffd98a}
+:root{color-scheme:dark;--gece:#0a1114;--tas:#eeebe4;--kisik:#a9b3b3;--kenar:clamp(20px,3.4vw,56px)}
 *{box-sizing:border-box;min-width:0}
-html{background:#0a2832}
-body{margin:0;min-height:100vh;color:var(--krem);font:500 17px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;background:linear-gradient(#0d2c37,#1d6067 78vh,#1d6067);overflow-x:clip;-webkit-tap-highlight-color:transparent}
-a{color:inherit;text-decoration:none}
-#gok{position:absolute;inset:0 0 auto;width:100%;height:min(70vh,560px)}
-main{position:relative;width:min(100% - 24px,1000px);margin:auto;padding-top:clamp(84px,13vh,130px)}
-.cati{display:block;width:calc(100% + 24px);margin:0 -12px -1px;height:clamp(70px,11vw,120px)}
-.ev{background:var(--ev);padding:clamp(14px,3vw,34px) clamp(14px,3.6vw,40px) clamp(62px,8vw,96px)}
-h1{margin:0;font-size:clamp(34px,7.4vw,60px);line-height:1.05;font-weight:800;text-align:center;text-wrap:balance}
-.alt{margin:4px 0 clamp(18px,3vw,30px);text-align:center;color:var(--soluk);font-size:clamp(17px,2.2vw,20px)}
-.kat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.6vw,40px)}
-@media(max-width:700px){.kat{grid-template-columns:minmax(0,1fr)}}
-.pencere{position:relative;display:block;aspect-ratio:16/10;border:8px solid #6b3448;border-radius:12px;background:#10070f;box-shadow:0 0 70px #ffd98a2b,inset 0 0 0 2px #1b0b1a;overflow:hidden;animation:yan .9s calc(var(--n)*.28s + .15s) both}
-.pencere img,.pencere .nefes{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.3,1)}
-a.pencere:hover img{transform:scale(1.035)}
-.pencere::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff0 42%,#ffffff14 43% 50%,#fff0 51%)}
-@keyframes yan{0%{filter:brightness(.18) saturate(.4);box-shadow:none}55%{filter:brightness(.9)}65%{filter:brightness(.55)}}
-.esik{position:relative;height:13px;margin:0 -8px;border-radius:4px;background:#8a4a5a;box-shadow:0 5px 0 #1b0b1a}
-.mum{position:absolute;right:16px;bottom:11px;width:26px;height:34px;opacity:0;transform:translateY(8px) scale(.6);transition:.5s cubic-bezier(.2,1.6,.4,1)}
-.oynandi .mum{opacity:1;transform:none}
-.ad{display:flex;align-items:center;gap:14px;padding:15px 2px 0}
-.ad div{flex:1}
-h2{margin:0;font-size:25px;line-height:1.1;font-weight:800}
-.ad p{margin:2px 0 0;color:var(--soluk);line-height:1.3}
-.oyna{flex:none;display:grid;place-items:center;min-height:48px;padding:3px 26px 0;border-radius:99px;background:#ffedc2;color:#3a1c33;font-weight:700;font-size:18px}
-.oyna:active{opacity:.85}
-.yakinda{flex:none;padding:7px 14px 5px;border-radius:14px;background:var(--ev2);color:var(--isik);font-weight:600;font-size:15px;line-height:1.2;text-align:center}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.nefes{background:radial-gradient(circle at 50% 60%,#2b7a7c,#123c49 72%);display:grid!important;place-items:center}
-.nefes svg{width:62%;overflow:visible}
-.nefes circle{transform-origin:100px 100px;animation:nefes 10s ease-in-out infinite}
-.nefes circle:nth-child(1){--k:.52}.nefes circle:nth-child(2){--k:.62}.nefes circle:nth-child(3){--k:.76}
-@keyframes nefes{0%,100%{transform:scale(var(--k,.8))}45%,55%{transform:none}}
-#tepe{position:relative;display:block;width:100%;height:clamp(190px,22vw,240px);margin-top:-46px}
-#alev{position:absolute;left:50%;bottom:clamp(66px,8vw,92px);width:62px;height:78px;margin-left:-31px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
-#alev svg{display:block;width:100%;height:100%;overflow:visible}
-#alev.hop svg{animation:hop .55s cubic-bezier(.3,.7,.4,1)}
-@keyframes hop{0%{transform:scale(1.14,.82)}45%{transform:translateY(-34px) scale(.92,1.1)}85%{transform:scale(1.1,.88)}}
-.goz{animation:kirp 5s infinite;transform-origin:0 46px}
-@keyframes kirp{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
-.yer{position:relative}
-.yer p{position:absolute;inset:auto 0 0;margin:0;padding:0 16px 22px;text-align:center;font-size:15px;color:#9fc0bd}
-#sahne{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:#1b0b1a}
+html{background:var(--gece);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tas);font:500 clamp(17px,1.25vw,21px)/1.4 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0;font-weight:inherit;font-size:inherit}
+a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--tas);outline-offset:6px}
+section{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--gece)}
+canvas,.canli,.golge{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dev{font-family:"Archivo Genis","Arial Black",sans-serif;font-kerning:none;letter-spacing:-.035em;line-height:.84}
+
+/* Duvardaki kelime: ışık çalışınca harfleri gölge çizer, yazının kendisi görünmez kalır. */
+.duvar .dev{position:absolute;left:0;right:0;text-align:center;user-select:none;-webkit-user-select:none}
+.isikli .dev{color:transparent}
+#giris .dev{top:44%;transform:translateY(-50%);font-size:min(22.6vw,52vh)}
+#dur .dev{top:43%;transform:translateY(-50%);font-size:min(38vw,66vh)}
+.alt{position:absolute;left:var(--kenar);right:var(--kenar);bottom:max(var(--kenar),env(safe-area-inset-bottom));display:flex;gap:32px;justify-content:space-between;align-items:flex-end}
+.alt p{max-width:20em;text-wrap:balance}
+.alt small{display:block;font-size:inherit;color:var(--kisik)}
+#liste{display:flex;gap:clamp(18px,2.4vw,40px);margin:0;padding:0;list-style:none}
+#liste button,.alt .bag{padding:12px 0;margin:-12px 0;text-decoration:underline transparent;text-underline-offset:.3em;text-decoration-thickness:2px;transition:text-decoration-color .2s}
+#liste button:hover{text-decoration-color:currentColor}
+
+/* Oyunlar: arkada oyunun kendisi oynar, imleç karanlıkta ışık açar. */
+.is{background:#2a1029}
+.canli{pointer-events:none;opacity:0;transition:opacity .9s}
+.canli.hazir{opacity:1}
+.golge{background:linear-gradient(transparent 46%,rgb(6 11 14/.82)),radial-gradient(circle max(46vw,46vh) at var(--x,62%) var(--y,34%),transparent 22%,rgb(6 11 14/.66));pointer-events:none}
+.is .ad{position:absolute;left:var(--kenar);right:var(--kenar);bottom:max(var(--kenar),env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;align-items:end;gap:clamp(20px,2.2vw,36px) 32px}
+.is h2{font-size:min(11.4vw,25vh);margin-left:-.05em;text-wrap:balance}
+.is .ad p{font-size:clamp(18px,1.7vw,28px);line-height:1.3;text-wrap:balance}
+.is .oyna{grid-column:2;grid-row:1/3}
+.oyna{display:grid;place-items:center;width:clamp(92px,9.4vw,148px);aspect-ratio:1;border-radius:50%;background:var(--tas);color:var(--gece);font-weight:700;font-size:clamp(18px,1.5vw,23px);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s}
+.is:hover .oyna:hover,.oyna:focus-visible{transform:scale(1.07);box-shadow:0 0 90px 24px rgb(238 235 228/.32)}
+.oyna:active{transform:scale(.96)}
+
+@media (max-width:720px),(max-aspect-ratio:1/1){
+ #giris .dev{top:39%;font-size:min(36vw,30vh);text-align:left;padding-left:calc(var(--kenar) - .04em);line-height:.86}
+ #giris .dev span{display:block}
+ #dur .dev{top:38%;font-size:min(41vw,44vh)}
+ #giris .alt{display:block}
+ #liste{flex-wrap:wrap;gap:4px 22px;margin-top:22px}
+ .is h2{font-size:min(20.5vw,17vh)}
+ .is .ad{align-items:center;gap:22px 16px}
+ .is h2{grid-column:1/3}
+ .is .oyna{grid-row:2;width:100px}
+}
+/* Oyun, dokunulan yerden açılan ışığın içinden gelir. */
+#sahne{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--gece);clip-path:circle(150vmax at var(--ax,50%) var(--ay,50%));animation:ac .7s cubic-bezier(.3,0,.1,1)}
 #sahne[hidden]{display:none}
-#sahne header{flex:none;display:flex;align-items:center;height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 6px 0}
-#kapat{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 14px 0 8px;border:0;border-radius:99px;background:none;color:var(--krem);font:600 17px "Baloo 2",system-ui,sans-serif;cursor:pointer}
 #sahne iframe{flex:1;width:100%;border:0;background:#1b0b1a}
-@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+#cubuk{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) 20px 0;height:calc(48px + env(safe-area-inset-top));font-size:17px;flex:none}
+#kapat{height:48px;padding:0 14px 0 0;font-weight:700}
+#cubuk span{color:var(--kisik)}
+@keyframes ac{from{clip-path:circle(0 at var(--ax,50%) var(--ay,50%))}}
+@media (prefers-reduced-motion:reduce){#sahne{animation:none}.canli,.oyna{transition:none}}
 </style>
 </head>
 <body>
-<svg id="gok" aria-hidden="true" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1440 560"></svg>
 <main>
-  <svg class="cati" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M770 6h64v80h-64z" fill="#4a1c33"/><path d="M758 0h88v16h-88z" fill="#6b3448"/>
-    <path d="M0 120 90 34h820l90 86z" fill="#4a1c33"/><path d="M0 120 11 109h978l11 11z" fill="#6b3448"/>
-  </svg>
-  <div class="ev">
-    <h1>Serdar'ın atölyesi</h1>
-    <p class="alt">Işığı yanan pencereden gir.</p>
-    <div class="kat" id="kat"></div>
-  </div>
-</main>
-<div class="yer">
-  <svg id="tepe" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C240 4 470 40 720 26S1200 0 1440 40V230H0Z" fill="#0a2832"/></svg>
-  <button id="alev" aria-label="Küçük ışık"><svg viewBox="-34 0 68 86" aria-hidden="true">
-    <circle cy="46" r="60" fill="#ffe9a0" opacity=".13"/><circle cy="46" r="42" fill="#ffe9a0" opacity=".14"/>
-    <path d="M-12 74q0 9 -7 9h12V74ZM12 74q0 9 7 9h-12V74Z" fill="#d98a52"/>
-    <path d="M0 4C6 22 28 32 28 54C28 72 16 78 0 78S-28 72-28 54C-28 32-6 22 0 4Z" fill="#fff0c9"/><path d="M-28 52C-20 66 14 76 27 60C24 74 14 78 0 78S-28 72-28 52Z" fill="#ffd9a0"/>
-    <g class="goz" fill="#3a1c33"><ellipse cx="-7" cy="50" rx="4" ry="6.5"/><ellipse cx="9" cy="50" rx="4" ry="6.5"/></g><ellipse cx="-16" cy="59" rx="5" ry="3" fill="#ffb597"/><ellipse cx="18" cy="59" rx="5" ry="3" fill="#ffb597"/>
-  </svg></button>
-  <p>Hesap yok, reklam yok.</p>
-</div>
-<section id="sahne" role="dialog" aria-modal="true" aria-labelledby="oyunAd" hidden>
-  <header><button id="kapat"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg><span>Atölye</span></button></header>
-  <h2 id="oyunAd" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></h2>
+<section id="giris" class="duvar">
+<canvas aria-hidden="true"></canvas>
+<h1 class="dev" aria-label="Atölye"><span>Atöl</span><span>ye</span></h1>
+<div class="alt"><p>Serdar'ın üzerinde uğraştığı oyunlar ve bir uygulama.<small id="ipucu">Işık sende, gezdir.</small></p><ul id="liste"></ul></div>
 </section>
+<section id="dur" class="duvar">
+<canvas aria-hidden="true"></canvas>
+<h2 class="dev">Dur</h2>
+<div class="alt"><p>Uygulamayı açmadan önce bir nefes.<small>iPhone uygulaması, App Store incelemesinde.</small></p></div>
+</section>
+</main>
+<div id="sahne" role="dialog" aria-modal="true" aria-labelledby="oyunAd" hidden><div id="cubuk"><button id="kapat">Kapat</button><span id="oyunAd"></span></div></div>
+<script src="isik.js"></script>
 <script>
 {
-  // Yeni iş eklemek için bu listeye bir satır yaz: klasör adı, başlık, tek cümle, resim.
+  // Yeni iş eklemek için bu listeye bir satır yaz: klasör adı, başlık, tek cümle. Canlı sahnesi vitrin/<klasör>.html.
   const ISLER = [
-    { id: 'son-cagri', ad: 'Son Çağrı', soz: 'Hava kararmadan bir maç daha.', resim: 'Gün batımında mahalle avlusu, tebeşirle çizilmiş saha ve kale' },
-    { id: 'gunun-atagi', ad: 'Günün atağı', soz: 'Her gün yeni saha, üç şut hakkı.', resim: 'Kaleye doğru paslaşan yedi oyuncu' },
-    { id: 'golgen', ad: 'Gölgen', soz: 'Işığın var. Gölgen kim?', resim: 'Dolunayın önünde bir gölge ve ona bakan küçük bir ışık' },
-    { id: 'dur', ad: 'Dur', soz: 'Uygulamayı açmadan önce bir nefes.', durum: 'App Store<br>incelemesinde' },
+    { id: 'son-cagri', ad: 'Son Çağrı', soz: 'Hava kararmadan bir maç daha.' },
+    { id: 'gunun-atagi', ad: 'Günün atağı', soz: 'Her gün yeni saha, üç şut hakkı.' },
+    { id: 'golgen', ad: 'Gölgen', soz: 'Işığın var. Gölgen kim?' },
   ];
-  const $ = (i) => document.getElementById(i), mum = '<svg class="mum" viewBox="-14 0 28 38" aria-hidden="true"><circle cy="20" r="22" fill="#ffe9a0" opacity=".16"/><path d="M0 2C3 11 13 15 13 25C13 33 7 36 0 36S-13 33-13 25C-13 15-3 11 0 2Z" fill="#fff0c9"/><ellipse cx="-3.5" cy="24" rx="1.9" ry="3" fill="#3a1c33"/><ellipse cx="4" cy="24" rx="1.9" ry="3" fill="#3a1c33"/></svg>';
-  $('kat').innerHTML = ISLER.map((o, n) => o.durum
-    ? `<article id="is-${o.id}" style="--n:${n}"><div class="pencere"><div class="nefes" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#fff6e2" opacity=".1"/><circle cx="100" cy="100" r="76" fill="#fff6e2" opacity=".16"/><circle cx="100" cy="100" r="52" fill="#fff6e2" opacity=".92"/></svg></div></div><div class="esik"></div><div class="ad"><div><h2>${o.ad}</h2><p>${o.soz}</p></div><span class="yakinda">${o.durum}</span></div></article>`
-    : `<article id="is-${o.id}" style="--n:${n}"><a class="pencere" href="${o.id}/" data-ac="${o.id}" tabindex="-1" aria-hidden="true"><img src="resim/${o.id}.webp" width="1040" height="650" alt="${o.resim}"></a><div class="esik">${mum}</div><div class="ad"><div><h2>${o.ad}</h2><p>${o.soz}</p></div><a class="oyna" href="${o.id}/" data-ac="${o.id}" aria-label="${o.ad} oyununu aç">Oyna</a></div></article>`).join('');
+  const $ = (i) => document.getElementById(i), az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('dur').insertAdjacentHTML('beforebegin', ISLER.map((o) => `<section class="is" id="is-${o.id}"><div class="golge"></div><div class="ad"><h2 class="dev">${o.ad}</h2><p>${o.soz}</p><a class="oyna" href="${o.id}/" data-ac="${o.id}" aria-label="${o.ad} oyununu aç">Oyna</a></div></section>`).join(''));
+  $('liste').innerHTML = [...ISLER, { ad: 'Dur' }].map((o, i) => `<li><button data-git="${i + 1}">${o.ad}</button></li>`).join('');
+  const bolum = [...document.querySelectorAll('section')], sahne = $('sahne'); let acik = null, bizden = false, odak = null, isik = {};
 
-  // Gökyüzü: ay, yıldızlar ve bacadan nefes alıp verir gibi çıkan duman.
-  const r = (i, k) => { const v = Math.sin(i * k) * 43758.5; return v - Math.floor(v); };
-  $('gok').innerHTML = Array.from({ length: 70 }, (_, i) => `<circle cx="${(r(i, 12.99) * 1440).toFixed(0)}" cy="${(r(i, 78.23) * 430).toFixed(0)}" r="${(1 + (i % 3) * 0.8).toFixed(1)}" fill="#fff" opacity="${(0.2 + (i % 4) * 0.15).toFixed(2)}"/>`).join('')
-    + '<circle cx="640" cy="74" r="66" fill="#ffe9c4" opacity=".1"/><circle cx="640" cy="74" r="40" fill="#ffe9c4"/><circle cx="626" cy="62" r="6" fill="#f3d3a0" opacity=".6"/><circle cx="655" cy="86" r="8" fill="#f3d3a0" opacity=".6"/>';
-
-  // Oynanan oyunun eşiğine küçük bir ışık konar, geri gelince orada durur.
-  const isaret = (id) => 'atolye-' + id, oku = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const yak = (id) => { try { localStorage.setItem(isaret(id), '1'); } catch {} $('is-' + id).classList.add('oynandi'); };
-  for (const o of ISLER) if (!o.durum && oku(isaret(o.id))) $('is-' + o.id).classList.add('oynandi');
+  // Yalnız ekrandaki bölüm çalışır; sıradaki sahne önceden yüklenir.
+  function bak() {
+    const h = bolum[0].offsetHeight || 1, y = scrollY / h, gor = (i) => !acik && !document.hidden && y > i - 0.98 && y < i + 0.98;
+    bolum.forEach((b, i) => {
+      if (isik[b.id]) return isik[b.id](gor(i)); if (!b.classList.contains('is')) return;
+      let f = b.querySelector('iframe');
+      if (!f && !acik && Math.abs(y - i) < 1.3 && document.readyState === 'complete') { f = document.createElement('iframe'); f.className = 'canli'; f.src = `vitrin/${b.id.slice(3)}.html`; f.tabIndex = -1; f.title = ''; f.setAttribute('aria-hidden', 'true'); f.onload = () => { f.classList.add('hazir'); f.d = null; bak(); }; b.prepend(f); }
+      const d = gor(i) ? 'oyna' : 'dur'; if (f?.classList.contains('hazir') && f.d !== d) { f.d = d; f.contentWindow.postMessage(d, '*'); }
+    });
+  }
+  addEventListener('scroll', bak, { passive: true }); addEventListener('resize', bak); addEventListener('load', bak); document.addEventListener('visibilitychange', bak);
+  const isikTasi = (b, x, y) => { b.style.setProperty('--x', x + 'px'); b.style.setProperty('--y', y - b.getBoundingClientRect().top + 'px'); };
+  for (const b of document.querySelectorAll('.is')) { b.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') isikTasi(b, e.clientX, e.clientY); }); for (const o of ['touchstart', 'touchmove']) b.addEventListener(o, (e) => isikTasi(b, e.touches[0].clientX, e.touches[0].clientY), { passive: true }); }
+  document.fonts.load('100px "Archivo Genis"', 'AtölyeDur').catch(() => {}).then(() => {
+    isik.giris = isikKur($('giris'), document.querySelector('#giris .dev'), { alt: 0.34, gez: (s, y) => y ? [0.5 + Math.sin(s * 0.33 + 0.5) * 0.4, 0.3 + Math.cos(s * 0.47) * 0.2] : [0.56 + Math.sin(s * 0.42 + 0.7) * 0.4, 0.36 + Math.cos(s * 0.31) * 0.26] });
+    isik.dur = isikKur($('dur'), document.querySelector('#dur .dev'), { alt: 0.3, gez: (s) => [0.5 + Math.sin(s * 0.13) * 0.14, 0.36], nefes: (s) => 0.5 - Math.cos(s * Math.PI * 2 / 9) * 0.5 }); // 9 saniyelik nefes
+    if (!isik.giris) $('ipucu').remove(); bak();
+  });
 
   // Oyun sayfanın içinde açılır; adres #son-cagri gibi olur, telefonun geri tuşu atölyeye döndürür.
-  const arka = document.querySelectorAll('main,.yer'), sahne = $('sahne'); let acik = null, bizden = false, odak = null;
   function goster() {
-    const o = ISLER.find((q) => !q.durum && '#' + q.id === location.hash);
-    if ((o && o.id) === (acik && acik.id)) return;
-    sahne.querySelector('iframe')?.remove();
-    if (acik) yak(acik.id);
-    const once = acik; acik = o || null; sahne.hidden = !o; document.documentElement.style.overflow = o ? 'hidden' : ''; arka.forEach((e) => { e.inert = !!o; e.style.visibility = o ? 'hidden' : ''; }); // arkadaki canlandırmalar oyunun gücünü yemesin
-    if (!o) { bizden = false; if (once) odak?.focus({ preventScroll: true }); return; }
-    const f = document.createElement('iframe'); f.src = o.id + '/'; f.title = o.ad; f.allow = 'clipboard-write; web-share; autoplay; fullscreen';
-    f.onload = () => f.contentWindow?.focus(); $('oyunAd').textContent = o.ad; sahne.append(f); $('kapat').focus({ preventScroll: true });
+    const o = ISLER.find((q) => '#' + q.id === location.hash); if ((o && o.id) === (acik && acik.id)) return;
+    sahne.querySelector('iframe')?.remove(); const once = acik; acik = o || null; document.documentElement.style.overflow = o ? 'hidden' : ''; document.querySelector('main').inert = !!o; sahne.hidden = !o; bak();
+    if (!o) { bizden = false; if (once) (odak || document.querySelector(`[data-ac="${once.id}"]`)).focus({ preventScroll: true }); return; }
+    if (!odak) git(ISLER.indexOf(o) + 1, true);
+    const f = document.createElement('iframe'); f.src = o.id + '/'; f.title = o.ad; f.allow = 'clipboard-write; web-share; autoplay; fullscreen'; f.onload = () => f.contentWindow?.focus(); $('oyunAd').textContent = o.ad; sahne.append(f); $('kapat').focus({ preventScroll: true });
   }
+  const git = (i, hemen) => scrollTo({ top: bolum[0].offsetHeight * i, behavior: az || hemen ? 'instant' : 'smooth' });
   document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-git]'); if (g) return git(+g.dataset.git);
     const a = e.target.closest('[data-ac]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); odak = a; bizden = true; location.hash = a.dataset.ac;
+    e.preventDefault(); const k = a.getBoundingClientRect(); sahne.style.setProperty('--ax', k.left + k.width / 2 + 'px'); sahne.style.setProperty('--ay', k.top + k.height / 2 + 'px'); odak = a; bizden = true; location.hash = a.dataset.ac;
   });
   const kapat = () => { if (bizden) return history.back(); try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } goster(); };
   $('kapat').onclick = kapat; addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik) kapat(); });
   addEventListener('hashchange', goster); goster();
-
-  $('alev').onclick = (e) => { const b = e.currentTarget; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); };
 }
 </script>
 </body>

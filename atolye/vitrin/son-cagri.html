@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Son Çağrı, kendi kendine oynuyor</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../yazi/baloo.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#2a1029}canvas{display:block;width:100%}</style></head>
+<body><canvas id="t"></canvas>
+<script src="../son-cagri/kurallar.js"></script><script src="../son-cagri/cizim.js"></script><script src="../son-cagri/kirpi.js"></script><script src="../son-cagri/oyun.js"></script>
+<script>
+// Üst sayfa yalnız görünen sahneyi oynatır. Az hareket isteyen için sahne bir kere kurulur ve durur.
+{ const az = matchMedia("(prefers-reduced-motion: reduce)").matches; if (az) setTimeout(() => { window.dur = true; }, 1500); else addEventListener("message", (e) => { if (e.source === parent) window.dur = e.data === "dur"; }); }
+{ // Oyunun kendi motoru, ilk maçı kendi kendine oynar. Kartlar ekranın altında, görünmeyen yerde kalır.
+  const el = document.getElementById('t'), ctx = el.getContext('2d'), az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let g, _, w, h, o, son = 0, bekle = 0.8, adim = [];
+  const yeni = () => { g = oyunKur({ ctx, azHareket: az, tuval: (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }) }); _ = g._; adim = []; if (w) g.boyutla(w, h, o); };
+  function kur() {
+    const W = innerWidth, H = innerHeight, boy = H * (W > H ? 1.62 : 1.42), s = Math.min(W / 390, boy / 700), d = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(W, boy));
+    el.style.height = boy + 'px'; el.width = W * d; el.height = boy * d; w = W / s; h = boy / s; o = s * d; g.boyutla(w, h, o);
+  }
+  const tik = (x, y) => { g.bas(x, y); g.kaydir(x, y); g.birak(x, y); }, dugme = (id) => { const b = _.dugmeler.find((q) => q.id === id && q.ac); if (b) tik(b.x + b.w / 2, b.y + b.h / 2); return !!b; };
+  function enIyi(el) { let en = { p: -1 }; const z = []; const gez = () => { if (z.length > 2) { const p = atakSay(z).puan; if (p > en.p) en = { p, z: z.slice() }; } if (z.length < 5) for (const k of el) if (!z.includes(k)) { z.push(k); gez(); z.pop(); } }; gez(); return en.z; }
+  function oyna(dt) {
+    if ((bekle -= dt) > 0) return; const e = _.evre;
+    if (adim.length) { bekle = adim.shift()() || 0.42; return; }
+    if (e === 'baslik') { dugme('basla'); bekle = 1; }
+    else if (e === 'sec') { adim = enIyi(_.elim()).map((k) => () => { const p = _.kartYer[k.id]; tik(p.x - 10, p.y); }); adim.push(() => 0.5, () => { dugme('sut'); return 1.6; }); bekle = 0.9; }
+    else if (e === 'sut') { const x = w / 2, y = h - 140, yon = Math.random() < 0.5 ? -1 : 1; g.bas(x, y); for (let i = 1; i <= 10; i++) g.kaydir(x + yon * 8.4 * i, y - 19 * i); g.birak(x + yon * 84, y - 190); bekle = 1; }
+    else if (e === 'kayip' || e === 'yoldas' || e === 'kazandi') { bekle = 2.4; adim = [() => { yeni(); return 0.8; }]; }
+    else bekle = 0.15;
+  }
+  function dongu(t) { const dt = Math.min(0.05, (t - son) / 1000 || 0); son = t; requestAnimationFrame(dongu); if (window.dur) return; const q = el.width / w; ctx.setTransform(q, 0, 0, q, 0, 0); oyna(dt); g.guncelle(dt); g.ciz(); }
+  yeni(); kur(); addEventListener('resize', kur); requestAnimationFrame(dongu);
+}
+</script></body></html>

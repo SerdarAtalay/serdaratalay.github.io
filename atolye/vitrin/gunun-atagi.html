@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Günün atağı, kendi kendine oynuyor</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../yazi/baloo.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#2a1029}svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",sans-serif}#alan>text,#alan>.dugme,#alan>g[role=img]{display:none}</style></head>
+<body><svg id="s"><g id="alan"></g><g id="top"></g></svg>
+<script src="../gunun-atagi/kurallar.js"></script><script src="../gunun-atagi/sahne.js"></script>
+<script>
+// Üst sayfa yalnız görünen sahneyi oynatır. Az hareket isteyen için sahne bir kere kurulur ve durur.
+{ const az = matchMedia("(prefers-reduced-motion: reduce)").matches; if (az) setTimeout(() => { window.dur = true; }, 1500); else addEventListener("message", (e) => { if (e.source === parent) window.dur = e.data === "dur"; }); }
+{ // Geçmiş günlerden sahalar: bugünün cevabı burada görünmez.
+  const alan = document.getElementById('alan'), top_ = document.getElementById('top'), kutu = document.getElementById('s');
+  const boyut = () => { const y = innerWidth > innerHeight; kutu.setAttribute('viewBox', y ? '0 88 390 430' : '20 70 350 560'); kutu.setAttribute('preserveAspectRatio', y ? 'xMidYMid meet' : 'xMidYMin slice'); }; boyut(); addEventListener('resize', boyut);
+  let s, n = -Math.floor(Math.random() * 300) - 5, t0 = 0, faz = 0, uc = null;
+  const kur = () => { n--; const gun = gunuKur(n); s = { gun, bugun: n, tarih: '', sonuc: [], dizi: [], an: 'kur', kaleci: 0 }; };
+  const ciz = () => { alan.innerHTML = sahne(s); }, topCiz = (x, y, r) => { top_.innerHTML = `<circle cx="${x}" cy="${y}" r="${r * 2}" fill="#fff3b0" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fffbe6"/>`; };
+  function dongu(t) {
+    requestAnimationFrame(dongu); if (window.dur) { t0 = t; return; }
+    if (uc) {
+      const q = Math.max(0, t - uc.t) / 260, i = Math.floor(q); if (i < uc.l.length) return topCiz(...uc.l[i].nokta(q - i), 6);
+      const u = Math.min(1, (q - uc.l.length) * 0.6), e = 1 - (1 - u) ** 2; if (u > 0.35 && !s.kaleci) { s.kaleci = uc.yon * 0.9; ciz(); }
+      topCiz(uc.a.x + (195 - uc.yon * 48 - uc.a.x) * e, uc.a.y + 6 + (146 - uc.a.y - 6) * e - Math.sin(u * Math.PI) * 26, 6 - u * 1.6); if (u === 1) { uc = null; t0 = t; faz = 99; s.an = 'bitti'; s.sonuc = [100]; ciz(); } return;
+    }
+    if (t - t0 < (faz === 0 ? 900 : faz === 99 ? 2600 : 520)) return; t0 = t;
+    if (faz === 99) { top_.innerHTML = ''; kur(); faz = 0; return ciz(); }
+    if (s.dizi.length < s.gun.en.dizi.length) { s.dizi = [...s.dizi, s.gun.en.dizi[s.dizi.length]]; faz = 1; return ciz(); }
+    const z = s.dizi.map((k) => s.gun.el[k]); s.an = 'atis'; ciz(); uc = { t, l: z.slice(1).map((k, i) => pas(z[i], k)), a: yer(z[z.length - 1]), yon: z[z.length - 1].serit === 0 ? 1 : -1 };
+  }
+  kur(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { s.dizi = s.gun.en.dizi; ciz(); } else { ciz(); requestAnimationFrame(dongu); }
+}
+</script></body></html>
