@@ -29,6 +29,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",
 <div id="haber" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <script src="kurallar.js"></script>
 <script src="sahne.js"></script>
+<script src="sayac.js"></script>
 <script>
 {
   const alan = document.getElementById('alan'), top_ = document.getElementById('top'), haber = document.getElementById('haber');
@@ -39,8 +40,9 @@ svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",
   let s;
   function ac(n, eski) {
     const t = gunTarih(n), k = eski || oku(n) || { sonuc: [], dizi: [] };
-    s = { gun: gunuKur(n), bugun: gunNo(), tarih: `${t.getUTCDate()} ${ay[t.getUTCMonth()]}`, sonuc: k.sonuc || [], dizi: k.dizi || [], an: 'kur' };
+    s = { gun: gunuKur(n), bugun: gunNo(), tarih: `${t.getUTCDate()} ${ay[t.getUTCMonth()]}`, sayar: sayac.acik(), sonuc: k.sonuc || [], dizi: k.dizi || [], an: 'kur' };
     if (s.sonuc.length >= KURAL.hak || s.sonuc.includes(100)) s.an = 'bitti';
+    else if (s.sonuc.length && s.dizi.length) s.an = 'sonuc'; // şuttan sonra sayfa yenilenirse aynı atak ikinci bir hakkı yemesin
     ciz();
   }
   function ciz() {
@@ -54,13 +56,15 @@ svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",
     if (s.an !== 'kur' || !s.dizi.length) return;
     const z = s.dizi.map((n) => s.gun.el[n]), p = yuzde(say(z).puan, s.gun.en.puan), yon = z[z.length - 1].serit === 0 ? 1 : -1, hx = 195 - yon * 48, hy = 146, l = z.slice(1).map((k, i) => pas(z[i], k)), a = yer(z[z.length - 1]);
     s.an = 'atis'; ciz();
-    const bitir = () => {
-      s.sonuc = [...s.sonuc, p]; s.kaleci = 0; s.an = p === 100 || s.sonuc.length >= KURAL.hak ? 'bitti' : 'sonuc'; sakla();
+    const bu = s, bitir = () => {
+      if (s !== bu) return void (top_.innerHTML = ''); // şut sürerken gün değiştiyse sonuç yeni güne yazılmasın
+      s.sonuc = [...s.sonuc, p]; s.kaleci = 0; s.an = p === 100 || s.sonuc.length >= KURAL.hak ? 'bitti' : 'sonuc'; sakla(); if (s.an === 'bitti' && s.gun.n === s.bugun) sayac.bitirdi();
       ciz(); haber.textContent = `Yüzde ${p}`; titret(p === 100 ? [40, 60, 40, 60, 90] : 25); top_.innerHTML = ''; if (p === 100) konfeti();
     };
     if (az) return bitir();
     const bas = performance.now(), adim = 260; let once = -1;
     const kare = (t) => {
+      if (s !== bu) return void (top_.innerHTML = '');
       const q = Math.max(0, t - bas) / adim, i = Math.floor(q);
       if (i < l.length) { if (i !== once) { once = i; titret(8); } topCiz(...l[i].nokta(q - i)); return requestAnimationFrame(kare); }
       const u = Math.max(0, Math.min(1, (t - bas - l.length * adim) / 420)), e = 1 - (1 - u) ** 2;
@@ -77,10 +81,12 @@ svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",
     requestAnimationFrame(kare);
   }
   const paylasim = () => [`Günün atağı, ${s.tarih}`, ...s.sonuc.map((p) => '🟨'.repeat(Math.round(p / 20)) + '⬛'.repeat(5 - Math.round(p / 20)) + ` %${p}`), document.querySelector('meta[property="og:url"]').content].join('\n'); // adres sayfanın başındaki etiketten gelir, araclar/adres.js onu da taşır
+  // Bazı uygulamaların içindeki tarayıcılar panoyu vermez; o zaman eski yolla kopyala.
+  const eskiKopya = (m) => { const a = document.createElement('textarea'); a.value = m; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0;-webkit-user-select:text;user-select:text'; document.body.append(a); a.focus(); a.select(); a.setSelectionRange(0, m.length); let o = false; try { o = document.execCommand('copy'); } catch {} a.remove(); return o; };
   const is = {
     sut, geri() { s.dizi = s.dizi.slice(0, -1); ciz(); },
-    tekrar() { s.an = 'kur'; s.dizi = []; sakla(); ciz(); },
-    paylas() { const bu = s, son = (t) => { if (s === bu) { bu.kopya = t; ciz(); haber.textContent = t; } }; try { navigator.clipboard.writeText(paylasim()).then(() => son('Kopyalandı'), () => son('Olmadı')); } catch { son('Olmadı'); } },
+    tekrar() { s.an = 'kur'; s.kisa = s.dizi.length < KURAL.enUzun; s.dizi = []; sakla(); ciz(); },
+    paylas() { const bu = s, son = (t) => { if (s === bu) { bu.kopya = t; ciz(); haber.textContent = t; } }; const m = paylasim(), yedek = () => son(eskiKopya(m) ? 'Kopyalandı' : 'Olmadı'); try { navigator.clipboard.writeText(m).then(() => son('Kopyalandı'), yedek); } catch { yedek(); } },
     dun() { ac(s.gun.n > 0 && s.gun.n > s.bugun - 9 ? s.gun.n - 1 : s.bugun); },
   };
   function bas(e) {
@@ -90,13 +96,13 @@ svg{display:block;width:100%;height:100%;overflow:visible;font-family:"Baloo 2",
     const n = +k.dataset.k, i = s.dizi.indexOf(n);
     if (i === s.dizi.length - 1 && i >= 0) s.dizi = s.dizi.slice(0, -1); // son oyuncuya yine dokun: geri al
     else if (i >= 0) s.dizi = s.dizi.slice(0, i + 1); // ortadakine dokun: oraya kadar geri al
-    else if (s.dizi.length < KURAL.enUzun) { s.dizi = [...s.dizi, n]; titret(6); } else return;
+    else if (s.dizi.length < KURAL.enUzun) { s.dizi = [...s.dizi, n]; titret(6); sayac.oynadi(); } else return;
     ciz();
   }
   document.getElementById('oyun').addEventListener('click', bas);
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-k],[data-b]')) { e.preventDefault(); bas(e); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && gunNo() !== s.bugun) ac(gunNo()); }); // gece yarısından sonra yeni gün
-  ac(gunNo());
+  sayac.geldi(); ac(gunNo());
 }
 </script>
 </body>
